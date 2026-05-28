@@ -7,6 +7,7 @@ func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
 
 	router.POST("/", h.Create)
 
-	router.GET("/", h.GetAll)
 	router.GET("/:id", h.GetByID)
+	router.GET("/", h.GetAll)
+	router.GET("/menu/:id", h.GetMenu)
 }

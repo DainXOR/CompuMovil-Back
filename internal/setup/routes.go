@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/DainXOR/CompuMovil-Back/internal/db"
-	"github.com/DainXOR/CompuMovil-Back/internal/menu"
+	"github.com/DainXOR/CompuMovil-Back/internal/dish"
 	"github.com/DainXOR/CompuMovil-Back/internal/restaurant"
 	"github.com/DainXOR/go-logger"
 	"github.com/gin-gonic/gin"
@@ -31,16 +31,17 @@ func Routes(router *gin.Engine) (func() error, error) {
 	})
 
 	{
-		repo := restaurant.NewRepository(dbManager)
-		service := restaurant.NewService(repo)
-		handler := restaurant.NewHandler(service)
-		restaurant.RegisterRoutes(group, handler)
+		repo := dish.NewRepository(dbManager)
+		service := dish.NewService(repo)
+		handler := dish.NewHandler(service)
+		dish.RegisterRoutes(group, handler)
 	}
 	{
-		repo := menu.NewRepository(dbManager)
-		service := menu.NewService(repo)
-		handler := menu.NewHandler(service)
-		menu.RegisterRoutes(group, handler)
+		repo := restaurant.NewRepository(dbManager)
+		dishRepo := dish.NewRepository(dbManager)
+		service := restaurant.NewService(repo, dishRepo)
+		handler := restaurant.NewHandler(service)
+		restaurant.RegisterRoutes(group, handler)
 	}
 
 	return dbManager.Close, nil

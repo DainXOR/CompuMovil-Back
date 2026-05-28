@@ -64,3 +64,17 @@ func (h *Handler) GetAll(c *gin.Context) {
 
 	c.JSON(httpx.C200().Ok(), restaurants)
 }
+func (h *Handler) GetMenu(c *gin.Context) {
+	id := c.Param("id")
+	filterValues := c.Request.URL.Query()
+	dishes, err := h.service.GetMenu(id, filterValues)
+
+	if err != nil {
+		c.JSON(httpx.C500().InternalServerError(), gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(httpx.C200().Ok(), dishes)
+}
