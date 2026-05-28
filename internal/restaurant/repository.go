@@ -31,7 +31,7 @@ func (r *Repository) Create(createModel CreateModel) (*DBModel, error) {
 func (r *Repository) GetByID(id string) (*DBModel, error) {
 	oid, err := db.ID.ToDB(id)
 	if err != nil {
-		logger.Error("Could not get restaurand with id ", id)
+		logger.Error("Invalid restaurand id ", id)
 		return nil, err
 	}
 
@@ -58,4 +58,8 @@ func (r *Repository) GetAll(filterValues map[string][]string) ([]DBModel, error)
 	restaurants := collections.Map(result.Value(), db.InterfaceTo[DBModel])
 	logger.Debug("Retrieved", len(restaurants), "students from database")
 	return restaurants, nil
+}
+func (r *Repository) GetBySlug(slug string, filterValues map[string][]string) ([]DBModel, error) {
+	filterValues["slug"] = append(filterValues["slug"], slug)
+	return r.GetAll(filterValues)
 }

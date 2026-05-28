@@ -2,7 +2,6 @@ package db
 
 import (
 	"errors"
-	"net/url"
 	"strings"
 
 	"fmt"
@@ -179,14 +178,14 @@ func (iFilters) parse(name string, values []string) (FilterPart, error) {
 	dateFirst, err := Time.Parse(values[0])
 	if err != nil {
 		logger.Warning("Failed to parse date:", err)
-		logger.Warningf("Format should be %s (e.g., 29-06-2025T15:32)", Filter.dateFormatLetters())
+		logger.Warningf("Format should be %s (e.g., %s)", Filter.dateFormatLetters(), Filter.dateFormatString())
 		return FilterPart{}, err
 	}
 
 	dateLast, err := Time.Parse(values[1])
 	if err != nil {
 		logger.Warning("Failed to parse date:", err)
-		logger.Warningf("Format should be %s (e.g., 29-06-2025T15:32)", Filter.dateFormatLetters())
+		logger.Warningf("Format should be %s (e.g., %s)", Filter.dateFormatLetters(), Filter.dateFormatString())
 		return FilterPart{}, err
 	}
 
@@ -219,7 +218,7 @@ func (iFilters) skip(_ string, _ []string) bool {
 // Returns a filter object from the given query parameters.
 // If you want to change how the filter is created or the type, modify this function.
 // Make sure to modify the corresponding aliases used if needed.
-func (iFilters) Create(queryParams url.Values) FilterObject {
+func (iFilters) Create(queryParams map[string][]string) FilterObject {
 	var filter FilterObject
 	for key, vals := range queryParams {
 		if Filter.skip(key, vals) {
