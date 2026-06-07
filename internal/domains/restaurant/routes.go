@@ -9,5 +9,8 @@ func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
 
 	router.GET("/:id", h.GetByID)
 	router.GET("/", h.GetAll)
-	router.GET("/menu/:id", h.GetMenu)
+	// GET menu for a restaurant: /restaurants/:id/menu
+	router.GET("/:id/menu", h.GetMenu)
+	// GET specific food item for a restaurant: /restaurants/:restaurantId/menu/:foodId
+	router.GET("/:restaurantId/menu/:foodId", h.GetMenuItem)
 }

@@ -218,9 +218,9 @@ func (iFilters) skip(_ string, _ []string) bool {
 // Returns a filter object from the given query parameters.
 // If you want to change how the filter is created or the type, modify this function.
 // Make sure to modify the corresponding aliases used if needed.
-func (iFilters) Create(queryParams map[string][]string) FilterObject {
+func (iFilters) Create(filterValues map[string][]string) FilterObject {
 	var filter FilterObject
-	for key, vals := range queryParams {
+	for key, vals := range filterValues {
 		if Filter.skip(key, vals) {
 			continue
 		}
@@ -280,6 +280,7 @@ func (iUpdate) Delete() UpdateType {
 	return UpdateType{"$set": bson.M{"deleted_at": Time.Now()}} // Soft delete
 }
 
+// Helper methods to be able to do this process with a map method with no need to declare an anonymous function every time
 func InterfaceTo[T ModelInterface](a ModelInterface) T {
 	return a.(T)
 }

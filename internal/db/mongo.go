@@ -90,7 +90,7 @@ func (m mongoType) InsertOne(element ModelInterface) datatypes.Result[OID] {
 }
 func (m mongoType) InsertMany(elements ...ModelInterface) datatypes.Result[[]OID] {
 	if len(elements) == 0 {
-		return datatypes.ResultErr[[]OID](DBErr.InvalidInput())
+		return datatypes.ResultErr[[]OID](Err.InvalidInput())
 	}
 
 	ctx, cancel := m.Context()
@@ -119,7 +119,7 @@ func (m mongoType) FindOne(filter any, model ModelInterface) datatypes.Result[Mo
 	err := m.from(model).FindOne(ctx, filter).Decode(concreteModel)
 	if errors.Is(err, mongo.ErrNoDocuments) {
 		logger.Debug("No document found for filter:", filter)
-		return datatypes.ResultErr[ModelInterface](DBErr.NotFound())
+		return datatypes.ResultErr[ModelInterface](Err.NotFound())
 	}
 
 	model = reflex.AsDeref(concreteModel).(ModelInterface)
@@ -155,11 +155,11 @@ func (m mongoType) UpdateOne(filter any, model ModelInterface) error {
 	}
 	if updateResult.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for update:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if updateResult.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the update:", update)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -176,11 +176,11 @@ func (m mongoType) UpdateMany(filter any, model ModelInterface) error {
 	}
 	if res.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for update:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if res.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the update:", update)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -198,11 +198,11 @@ func (m mongoType) PatchOne(filter any, model ModelInterface) error {
 	}
 	if updateResult.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for update:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if updateResult.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the update:", update)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -219,11 +219,11 @@ func (m mongoType) PatchMany(filter any, model ModelInterface) error {
 	}
 	if updateResult.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for update:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if updateResult.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the update:", update)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -241,11 +241,11 @@ func (m mongoType) SoftDeleteOne(filter any, model ModelInterface) error {
 	}
 	if updateResult.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for soft delete:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if updateResult.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the soft delete:", update)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -262,11 +262,11 @@ func (m mongoType) SoftDeleteMany(filter any, model ModelInterface) error {
 	}
 	if updateResult.MatchedCount == 0 {
 		logger.Warning("No documents matched the filter for update:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 	if updateResult.ModifiedCount == 0 {
 		logger.Warning("No documents were modified by the update:", model)
-		return DBErr.NotModified()
+		return Err.NotModified()
 	}
 
 	return nil
@@ -283,7 +283,7 @@ func (m mongoType) PermanentDeleteOne(filter any, model ModelInterface) error {
 	}
 	if deleteResult.DeletedCount == 0 {
 		logger.Warning("No documents matched the filter for delete:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 
 	return nil
@@ -299,8 +299,42 @@ func (m mongoType) PermanentDeleteMany(filter any, model ModelInterface) error {
 	}
 	if deleteResult.DeletedCount == 0 {
 		logger.Warning("No documents matched the filter for delete:", filter)
-		return DBErr.NotFound()
+		return Err.NotFound()
 	}
 
 	return nil
+}
+
+// NextSequence atomically increments and returns a named sequence counter stored in 'counters' collection.
+func (m mongoType) NextSequence(name string) (int64, error) {
+	ctx, cancel := m.Context()
+	defer cancel()
+
+	coll := m.db.Collection("counters")
+	// use FindOneAndUpdate with upsert
+	filter := bson.M{"_id": name}
+	update := bson.M{"$inc": bson.M{"seq": 1}}
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
+
+	var res struct {
+		ID  string `bson:"_id"`
+		Seq int64  `bson:"seq"`
+	}
+
+	err := coll.FindOneAndUpdate(ctx, filter, update, opts).Decode(&res)
+	if err != nil {
+		// If the document was upserted and driver returned ErrNoDocuments, fetch it
+		if err == mongo.ErrNoDocuments {
+			doc := coll.FindOne(ctx, filter)
+			if doc.Err() != nil {
+				return 0, doc.Err()
+			}
+			if err := doc.Decode(&res); err != nil {
+				return 0, err
+			}
+			return res.Seq, nil
+		}
+		return 0, err
+	}
+	return res.Seq, nil
 }

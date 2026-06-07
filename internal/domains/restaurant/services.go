@@ -3,20 +3,20 @@ package restaurant
 import (
 	"errors"
 
-	"github.com/DainXOR/CompuMovil-Back/internal/dish"
+	"github.com/DainXOR/CompuMovil-Back/internal/domains/dish"
 	"github.com/DainXOR/go-logger"
 	"github.com/DainXOR/go-utils/reflex"
 )
 
 type Service struct {
-	repo       *Repository
-	repoDishes *dish.Repository
+	repo          *Repository
+	dishesService *dish.Service
 }
 
-func NewService(repo *Repository, repoDishes *dish.Repository) *Service {
+func NewService(repo *Repository, dishesService *dish.Service) *Service {
 	return &Service{
-		repo:       repo,
-		repoDishes: repoDishes,
+		repo:          repo,
+		dishesService: dishesService,
 	}
 }
 
@@ -44,5 +44,5 @@ func (s *Service) GetAll(filterValues map[string][]string) ([]DBModel, error) {
 	return s.repo.GetAll(filterValues)
 }
 func (s *Service) GetMenu(id string, filterValues map[string][]string) ([]dish.DBModel, error) {
-	return s.repoDishes.GetByRestaurantID(id, filterValues)
+	return s.dishesService.GetByRestaurantID(id, filterValues)
 }

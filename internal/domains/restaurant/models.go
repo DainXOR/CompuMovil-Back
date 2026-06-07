@@ -10,11 +10,10 @@ type Location struct {
 
 type DBModel struct {
 	ID       db.OID  `json:"id,omitempty" bson:"_id,omitempty"`
-	Slug     string  `json:"slug" bson:"slug"`
 	Name     string  `json:"name" bson:"name"`
 	Category string  `json:"category" bson:"category"`
 	Rating   float64 `json:"rating" bson:"rating"`
-	Time     string  `json:"timetiempo" bson:"time"`
+	Time     string  `json:"time" bson:"time"`
 	Image    string  `json:"image" bson:"image"`
 
 	Location Location `json:"location" bson:"location"`
@@ -25,9 +24,8 @@ type DBModel struct {
 }
 
 type CreateModel struct {
-	Slug     string   `json:"slug" binding:"required"`
-	Name     string   `json:"name" binding:"required"`
-	Category string   `json:"category" binding:"required"`
+	Name     string   `json:"name"`
+	Category string   `json:"category"`
 	Rating   float64  `json:"rating"`
 	Time     string   `json:"time"`
 	Image    string   `json:"image"`
@@ -38,7 +36,6 @@ func (req CreateModel) ToDB() DBModel {
 	now := db.Time.Now()
 
 	return DBModel{
-		Slug:     req.Slug,
 		Name:     req.Name,
 		Category: req.Category,
 		Rating:   req.Rating,
@@ -57,7 +54,7 @@ func (a DBModel) IsZero() bool {
 }
 
 func (DBModel) TableName() string {
-	return "menus"
+	return "restaurants"
 }
 
 var _ db.ModelInterface = (*DBModel)(nil)

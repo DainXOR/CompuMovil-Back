@@ -190,3 +190,13 @@ func (manager *Manager) Close() error {
 
 	return manager.accessor.Disconnect()
 }
+
+// NextSequence delegates to the accessor to atomically increment named counters.
+func (manager *Manager) NextSequence(name string) (int64, error) {
+	if manager.accessor == nil {
+		return 0, errors.New("database accessor is not set")
+	}
+
+	// The accessor implements NextSequence as part of InterfaceDBAccessor
+	return manager.accessor.NextSequence(name)
+}

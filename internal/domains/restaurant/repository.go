@@ -35,15 +35,17 @@ func (r *Repository) GetByID(id string) (*DBModel, error) {
 		return nil, err
 	}
 
-	result := r.db.FindOne(db.Filter.ID(oid), DBModel{})
+	filter := db.Filter.Empty()
+	filter = db.Filter.AddPart(filter, db.Filter.ID(oid))
+	result := r.db.FindOne(filter, DBModel{})
 
 	if result.IsErr() {
 		return nil, result.Error()
 	}
 
-	restaurant := result.Value().(*DBModel)
+	restaurant := result.Value().(DBModel)
 
-	return restaurant, nil
+	return &restaurant, nil
 }
 func (r *Repository) GetAll(filterValues map[string][]string) ([]DBModel, error) {
 	filter := db.Filter.Create(filterValues)
@@ -59,7 +61,23 @@ func (r *Repository) GetAll(filterValues map[string][]string) ([]DBModel, error)
 	logger.Debug("Retrieved", len(restaurants), "students from database")
 	return restaurants, nil
 }
-func (r *Repository) GetBySlug(slug string, filterValues map[string][]string) ([]DBModel, error) {
-	filterValues["slug"] = append(filterValues["slug"], slug)
-	return r.GetAll(filterValues)
+
+func (r *Repository) UpdateRating(id string, newScore float64) error {
+	//restaurant, err := r.GetByID(id)
+	//if err != nil {
+	//	return err
+	//}
+
+	//updated := (restaurant.Rating*99 + newScore) / 100
+
+	oid, err := db.ID.ToDB(id)
+	if err != nil {
+		return err
+	}
+
+	filter := db.Filter.Empty()
+	filter = db.Filter.AddPart(filter, db.Filter.ID(oid))
+	filter = db.Filter.AddPart(filter, db.Filter.NotDeleted())
+
+	return r.db.PatchOne(filter, &DBModel{Rating: newScore})
 }

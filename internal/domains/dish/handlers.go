@@ -1,4 +1,4 @@
-package restaurant
+package dish
 
 import (
 	"github.com/DainXOR/go-utils/httpx"
@@ -64,10 +64,10 @@ func (h *Handler) GetAll(c *gin.Context) {
 
 	c.JSON(httpx.C200().Ok(), restaurants)
 }
-func (h *Handler) GetMenu(c *gin.Context) {
-	id := c.Param("id")
+func (h *Handler) GetByRestaurantID(c *gin.Context) {
+	idRestaurant := c.Param("id_restaurant")
 	filterValues := c.Request.URL.Query()
-	dishes, err := h.service.GetMenu(id, filterValues)
+	restaurants, err := h.service.GetByRestaurantID(idRestaurant, filterValues)
 
 	if err != nil {
 		c.JSON(httpx.C500().InternalServerError(), gin.H{
@@ -76,5 +76,5 @@ func (h *Handler) GetMenu(c *gin.Context) {
 		return
 	}
 
-	c.JSON(httpx.C200().Ok(), dishes)
+	c.JSON(httpx.C200().Ok(), restaurants)
 }

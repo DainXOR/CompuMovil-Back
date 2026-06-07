@@ -8,7 +8,7 @@ import (
 
 type dbError struct{}
 
-var DBErr dbError
+var Err dbError
 var (
 	errNotFound       = errors.New("document not found")
 	errNotModified    = errors.New("document not modified")
@@ -60,4 +60,7 @@ type InterfaceDBAccessor interface {
 
 	PermanentDeleteOne(filter any, model ModelInterface) error
 	PermanentDeleteMany(filter any, model ModelInterface) error
+
+	// NextSequence atomically increments and returns a named sequence counter.
+	NextSequence(name string) (int64, error)
 }
